@@ -76,6 +76,9 @@ val normalize_mod_path : rev_curr_path:string list -> Path.t -> string list
 module StringSet : Set.S with type elt = String.t
 module StringHash : Hashtbl.S with type key = String.t
 
+module IntSet : Set.S with type elt = Int.t
+module IntHash : Hashtbl.S with type key = Int.t
+
 module Envaux : sig
   type paths =
     #if OCAML_VERSION >= (5, 2, 0)

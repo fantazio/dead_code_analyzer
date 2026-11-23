@@ -140,6 +140,13 @@ module StringHash =
     let hash = Hashtbl.hash
   end)
 
+module IntSet = Set.Make(Int)
+module IntHash =
+  Hashtbl.Make(struct
+    include Int
+    let hash = Hashtbl.hash
+  end)
+
 module Envaux = struct
   (* Lazy set up of loadpaths for load_env.
      This is used to ensure the setup is applied only once and only if
