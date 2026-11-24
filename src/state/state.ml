@@ -3,6 +3,7 @@ module File_infos = File_infos
 module Values = Values
 module Methods = Methods
 module Ctors_fields = Ctors_fields
+module Opt_args = Opt_args
 
 type t =
   { config : Config.t
@@ -11,6 +12,7 @@ type t =
   ; values : Values.t
   ; methods : Methods.t
   ; ctors_fields : Ctors_fields.t
+  ; opt_args : Opt_args.t
   }
 
 (* config-related manipulations *)
@@ -31,6 +33,7 @@ let init config =
   ; values = Values.create ()
   ; methods = Methods.create ()
   ; ctors_fields = Ctors_fields.create ()
+  ; opt_args = Opt_args.create ()
   }
 
 let update_config config state =
@@ -442,6 +445,7 @@ let current = ref
     ; values = Values.create ()
     ; methods = Methods.create ()
     ; ctors_fields = Ctors_fields.create ()
+    ; opt_args = Opt_args.create ()
     }
 
 let get_current () = !current

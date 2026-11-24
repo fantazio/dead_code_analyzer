@@ -61,8 +61,6 @@ let rec treat_exp exp args =
 
 
 let value_binding super self x =
-  let at_eof_saved = !DeadArg.at_eof in
-  DeadArg.at_eof := [];
   incr depth;
   begin match Utils.Compat.get_var_data x.vb_pat.pat_desc with
   | Ok (_, {loc=pat_loc; _}, _) when not pat_loc.Location.loc_ghost ->
@@ -70,8 +68,10 @@ let value_binding super self x =
       begin match x.vb_expr.exp_desc with
       | Texp_ident (_, _, {val_loc; _}) when not val_loc.Location.loc_ghost ->
           let val_loc = val_loc.Location.loc_start in
-          VdNode.merge_locs pat_loc val_loc;
-          State.get_current ()
+          let state = State.get_current () in
+          State.Opt_args.add_alias ~alias_loc:pat_loc ~orig_loc:val_loc state.opt_args
+          |> ignore;
+          state
           |> DeadObj.add_equal pat_loc val_loc
           |> State.update
       | _ ->
@@ -83,8 +83,6 @@ let value_binding super self x =
   end;
 
   let r = super.Tast_mapper.value_binding self x in
-  List.iter (fun f -> f()) !DeadArg.at_eof;
-  DeadArg.at_eof := at_eof_saved;
   decr depth;
   r
 
@@ -418,13 +416,11 @@ let process_dependencies elt_kind loc_dep state =
   else state
 
 let eof loc_dep state =
-  DeadArg.eof ();
   let state =
     state
     |> process_dependencies `Value loc_dep
     |> process_dependencies `Ctor_field !DeadType.dependencies
     |> State.reset_local_path_aliases
-    |> DeadCommon.VdNode.eof
   in
   DeadObj.eof ();
   DeadSign.eof ();
@@ -475,7 +471,8 @@ let load_file fn state =
     | Cmt {strc; location_dependencies; _} ->
         regabs state;
         let prepare (loc1, loc2) (state : State.t) =
-          VdNode.merge_locs ~force:true loc2 loc1;
+          State.Opt_args.add_alias ~alias_loc:loc2 ~orig_loc:loc1 state.opt_args
+          |> ignore;
           let orig_loc, alias_loc =
             (* For objects, the orig_loc is the 1st declaration. If a location
                is outside and the other inside the current file, then the one
@@ -541,36 +538,48 @@ let load_file fn state =
                 (********   REPORTING   ********)
 
 (* Prepare the list of opt_args for report *)
-let analyze_opt_args () =
-  DeadArg.eocb ();
+let analyze_opt_args (state : State.t) =
+  State.Opt_args.resolve_aliases state.opt_args
+  |> ignore;
+  let all = ref [] in
+  let opt_args_tbl = Hashtbl.create 256 in
   let dec_loc loc =
     (* Is the location among the analyzed code and not part of a module type *)
     Hashtbl.mem main_files (Utils.Filepath.unit loc.Lexing.pos_fname)
     && not (Hashtbl.mem DeadCommon.implicit_decs loc)
   in
-  let all = ref [] in
-  let opt_args_tbl = Hashtbl.create 256 in
 
-  let analyze = fun opt_arg_use ->
-    let builddir = opt_arg_use.builddir in
-    let loc = opt_arg_use.decl_loc in
-    let lab = opt_arg_use.label in
+  let analyze use_kind (fun_loc, oa_id, builddir) =
     let slot =
-      try Hashtbl.find opt_args_tbl (builddir, loc, lab)
+      try Hashtbl.find opt_args_tbl (builddir, fun_loc, oa_id)
       with Not_found ->
         let r = {with_val = []; without_val = []} in
-        if dec_loc loc then begin
-          all := (builddir, loc, lab, r) :: !all;
-          Hashtbl.add opt_args_tbl (builddir, loc, lab) r
+        if dec_loc fun_loc then begin
+          all := (builddir, fun_loc, oa_id, r) :: !all;
+          Hashtbl.add opt_args_tbl (builddir, fun_loc, oa_id) r
         end;
         r
     in
-    let call_site = opt_arg_use.use_loc in
-    if opt_arg_use.has_val then slot.with_val <- call_site :: slot.with_val
-    else slot.without_val <- call_site :: slot.without_val
+    let uses =
+      State.Opt_args.get_uses ~fun_loc ~oa_id ~use_kind state.opt_args
+    in
+    List.iter
+      (fun use_loc ->
+        match use_kind with
+        | `With_val -> slot.with_val <- use_loc :: slot.with_val
+        | `Discard -> slot.without_val <- use_loc :: slot.without_val
+        | `All -> (* TODO: strengthen type system to discard this case *) ()
+      )
+      uses
   in
 
-  List.iter analyze !opt_args;
+  let analyze_tbl use_kind tbl =
+    Hashtbl.iter (fun _n opt_args -> List.iter (analyze use_kind) opt_args) tbl
+  in
+  let with_vals = State.Opt_args.get_used_with_val state.opt_args in
+  let discards = State.Opt_args.get_used_discard state.opt_args in
+  analyze_tbl `With_val with_vals;
+  analyze_tbl `Discard discards;
   List.iter                   (* Remove call sites accounted more than once for the same element *)
     (fun (_, _, _, slot) ->
       slot.with_val     <- List.sort_uniq compare slot.with_val;
@@ -601,11 +610,11 @@ let report_opt_args s l =
               ratio >= percent nb_call
               && (percentage >= 1. || ratio < (percent (nb_call - 1))))
       @@ List.map
-        (fun (builddir, loc, lab, slot) ->
+        (fun (builddir, loc, (oa_name, _), slot) ->
           let l = if s = "NEVER" then slot.with_val else slot.without_val in
           let total = List.length slot.with_val + List.length slot.without_val in
           let ratio = float_of_int (List.length l) /. float_of_int total
-          in (builddir, loc, lab, l, ratio, total))
+          in (builddir, loc, oa_name, l, ratio, total))
         l
       |> List.fast_sort (fun (builddir1, loc1, lab1, slot1, _, _) (builddir2, loc2, lab2, slot2, _, _) ->
           let fn1 = Utils.Filepath.concat builddir1 loc1.Lexing.pos_fname in
@@ -726,7 +735,7 @@ try
     Report.report_main_sections state;
     let sections = state.config.sections in
     if Config.must_report_opt_args state.config then begin
-      let tmp = analyze_opt_args () in
+      let tmp = analyze_opt_args state in
       if Config.must_report_section sections.opta then report_opt_args "ALWAYS" tmp;
       if Config.must_report_section sections.optn then report_opt_args "NEVER" tmp
     end;

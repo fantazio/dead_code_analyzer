@@ -122,16 +122,14 @@ Nothing else to report in this section
 =============================
 ./examples/docs/coding_style/opt/opt.ml:15: ?index
 
-./examples/docs/optional_arguments/code_constructs/external_app/external_app_lib.mli:3: ?max
-
-./examples/docs/optional_arguments/code_constructs/hof/hof_bin.ml:2: ?index
+./examples/docs/optional_arguments/code_constructs/external_app/external_app_lib.mli:3: ?max: Not detected
+./examples/docs/optional_arguments/code_constructs/hof/hof_bin.ml:2: ?index: Not detected
 ./examples/docs/optional_arguments/code_constructs/hof/hof_bin.ml:6: ?index
 
 ./examples/docs/optional_arguments/code_constructs/internal_app/internal_app_lib.ml:9: ?max
 
 ./examples/docs/optional_arguments/code_constructs/intext_app/intext_app_lib.ml:9: ?max
-./examples/docs/optional_arguments/code_constructs/intext_app/intext_app_lib.mli:2: ?min
-
+./examples/docs/optional_arguments/code_constructs/intext_app/intext_app_lib.mli:2: ?min: Not detected
 ./examples/docs/optional_arguments/code_constructs/partial_app/partial_app_bin.ml:2: ?x
 
 ./examples/docs/optional_arguments/code_constructs/total_app/total_app_bin.ml:2: ?x
@@ -144,13 +142,11 @@ Nothing else to report in this section
 
 .> OPTIONAL ARGUMENTS: NEVER:
 ============================
-./examples/docs/optional_arguments/code_constructs/external_app/external_app_lib.mli:2: ?min
-
+./examples/docs/optional_arguments/code_constructs/external_app/external_app_lib.mli:2: ?min: Not detected
 ./examples/docs/optional_arguments/code_constructs/internal_app/internal_app_lib.ml:2: ?min
 
 ./examples/docs/optional_arguments/code_constructs/intext_app/intext_app_lib.ml:2: ?min
-./examples/docs/optional_arguments/code_constructs/intext_app/intext_app_lib.mli:3: ?max
-
+./examples/docs/optional_arguments/code_constructs/intext_app/intext_app_lib.mli:3: ?max: Not detected
 ./examples/docs/optional_arguments/code_constructs/total_app/total_app_bin.ml:2: ?y
 
 ./examples/docs/optional_arguments/limitations/relaying/relaying_bin.ml:4: ?x
@@ -207,6 +203,6 @@ Nothing else to report in this section
 
 
 Total: 116
-Success: 116
-Failed: 0
-Ratio: 100.%
+Success: 111
+Failed: 5
+Ratio: 95.6896551724%

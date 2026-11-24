@@ -12,80 +12,45 @@ open Typedtree
 
 open DeadCommon
 
-let at_eof = ref []
-let at_eocb = ref []
-
-let met = Hashtbl.create 512
-
-let eof () =
-  List.iter (fun f -> f ()) !at_eof;
-  at_eof := [];
-  Hashtbl.reset met
-
-let eocb () =
-  List.iter (fun f -> f ()) !at_eocb
-
 let increment_count label count_tbl =
   let count = Hashtbl.find_opt count_tbl label |> Option.value ~default:0 in
   let count = count + 1 in
   Hashtbl.replace count_tbl label count;
   count
 
-let register_use label expr builddir loc last_loc count_tbl =
-  let has_val =
+let register_use label expr loc last_loc count_tbl =
+  let use_kind =
     match expr.exp_desc with
-    | Texp_construct (_, {cstr_name = "None"; _}, _) -> false
-    | _ -> true
+    | Texp_construct (_, {cstr_name = "None"; _}, _) -> `Discard
+    | _ -> `With_val
   in
   let count = increment_count label count_tbl in
-  let call_site =
+  let oa_id = label, count - 1 in
+  let use_loc =
     if expr.exp_loc.Location.loc_ghost then last_loc
     else expr.exp_loc.Location.loc_start
   in
   if check_underscore label then
-    let loc = VdNode.find loc label count in
-    if not (Hashtbl.mem met (last_loc, loc, label)) then (
-      Hashtbl.add met (last_loc, loc, label) ();
-      let opt_arg_use = {
-          builddir;
-          decl_loc = loc;
-          label;
-          has_val;
-          use_loc = call_site;
-       }
-      in
-      opt_args := opt_arg_use :: !opt_args
-    )
+    let state = State.get_current () in
+    State.Opt_args.add_use ~fun_loc:loc ~oa_id ~use_loc ~use_kind state.opt_args
+    |> ignore
 
-let deferrable_register_use label expr builddir loc last_loc count_tbl =
-  let register_use () = register_use label expr builddir loc last_loc count_tbl in
-  if VdNode.is_end loc then
-    let fn = loc.Lexing.pos_fname in
-    if fn.[String.length fn - 1] = 'i' then
-      (* TODO:
-       * What does it mean to have a loc in a signature ?
-       * When does it happen ? *)
-      at_eocb := register_use :: !at_eocb
-    else if !depth > 0 then at_eof := register_use :: !at_eof
-    else register_use ()
-  else register_use ()
-
-let rec register_uses builddir loc args =
+let rec register_uses loc args =
   List.iter
-    (fun (_, e) -> Option.iter (register_higher_order_uses builddir) e)
+    (fun (_, e) -> Option.iter register_higher_order_uses e)
     args;
   if is_ghost loc then () (* Ghostbuster *)
   else
     let count_tbl = Hashtbl.create 8 in
     let register_opt_arg_use = function
       | (Asttypes.Optional label, Some expr) ->
-          deferrable_register_use label expr builddir loc !last_loc count_tbl
+          register_use label expr loc !last_loc count_tbl
       | _ -> ()
     in
     List.iter register_opt_arg_use args
 
 (* Verify the nature of the argument to detect and treat function applications and uses *)
-and register_higher_order_uses builddir e =
+and register_higher_order_uses e =
   (* Optional arguments expected by arrow-typed parameter are considered used
    * because they are necessary to match the expected signature *)
   let register_opt_args_uses loc typ =
@@ -103,7 +68,7 @@ and register_higher_order_uses builddir e =
     let labels = get_labels [] typ in
     let count_tbl = Hashtbl.create 8 in
     let register_opt_arg_use label =
-      deferrable_register_use label e builddir loc !last_loc count_tbl
+      register_use label e loc !last_loc count_tbl
     in
     List.iter register_opt_arg_use labels
   in
@@ -146,18 +111,10 @@ and register_higher_order_uses builddir e =
              && expr.exp_loc.loc_ghost
           then
             let args = Utils.Compat.options_of_args args in
-            register_uses builddir ident_loc args
+            register_uses ident_loc args
       | _ -> ()
     )
   | _ -> ()
-
-(* redefine without the [builddir] parameter *)
-let register_uses val_loc args =
-  let builddir =
-    let state = State.get_current () in
-    State.File_infos.get_builddir state.file_infos
-  in
-  register_uses builddir val_loc args
 
 let rec bind loc expr =
   let state = State.get_current () in
@@ -202,14 +159,16 @@ let rec bind loc expr =
             Some loc.loc_start
         | _ -> None
       in
-      VdNode.merge_locs loc loc2
+      State.Opt_args.add_alias ~alias_loc:loc ~orig_loc:loc2 state.opt_args
+      |> ignore
   | _ -> ()
 
 and register_optional_param state loc = function
-  | Asttypes.Optional s
+  | Asttypes.Optional oa_name
     when Config.must_report_opt_args state.State.config ->
-      let (opts, next) = VdNode.get loc in
-      VdNode.update loc (s :: opts, next)
+      let builddir = State.File_infos.get_builddir state.file_infos in
+      State.Opt_args.add_exported_declaration ~builddir ~fun_loc:loc ~oa_name state.opt_args
+      |> ignore
   | _ -> ()
 
 and arg_type arg_label pat_type =

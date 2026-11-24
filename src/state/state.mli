@@ -5,6 +5,7 @@ module File_infos = File_infos
 module Values = Values
 module Methods = Methods
 module Ctors_fields = Ctors_fields
+module Opt_args = Opt_args
 
 type t =
   { config : Config.t (** Configuration of the analysis *)
@@ -15,6 +16,7 @@ type t =
   ; methods : Methods.t (** Info about exported methods declarations and uses *)
   ; ctors_fields : Ctors_fields.t
       (** Info about exported constructors and fields *)
+  ; opt_args : Opt_args.t (** Info about optional arguments *)
   }
 
 val init : Config.t -> t
