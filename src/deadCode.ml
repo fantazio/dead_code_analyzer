@@ -92,8 +92,10 @@ let structure_item super self i =
   let sections = state.config.sections in
   let open Asttypes in
   begin match i.str_desc with
-  | Tstr_type  (_, l) when Config.must_report_section sections.types ->
-      List.iter DeadType.tstr l
+  | Tstr_type  (_, l) ->
+      if Config.must_report_section sections.types then
+        List.iter DeadType.tstr l;
+      List.iter DeadArg.collect_export_from_type_decl l
   | Tstr_module  ({mb_name = {txt = Some txt; _}; _} as mb) ->
       mods := txt :: !mods;
       let modname = State.File_infos.get_modname state.file_infos in

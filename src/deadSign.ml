@@ -43,6 +43,12 @@ let export_class ~path id cd =
   let loc = cd.Types.cty_loc in
   DeadObj.collect_export path ~cltyp loc
 
+let export_opt_args val_loc val_desc =
+  DeadArg.collect_export val_loc val_desc
+
+let export_opt_args_from_type td =
+  DeadArg.collect_export_from_type_decl td
+
 
 let modtype ~on_mismatch (mt : Typedtree.module_type) =
   (* TODO: be more precise ?
@@ -101,16 +107,18 @@ let collect_export_from_signature ~path signature =
   and collect_item path sig_item =
     match sig_item.Typedtree.sig_desc with
 
-    | Tsig_value {val_id; val_loc; val_val; _}
+    | Tsig_value {val_id; val_loc; val_val; val_desc; _}
       when not val_loc.Location.loc_ghost ->
         let id = Ident.name val_id in
-        export_value ~path id val_val
+        export_value ~path id val_val;
+        export_opt_args val_loc val_desc
 
     | Tsig_type (_, type_decls)->
         List.iter
-          (fun Typedtree.{typ_id; typ_type; _} ->
-            let id = Ident.name typ_id in
-            export_type ~path id typ_type
+          (fun td ->
+            let id = Ident.name td.Typedtree.typ_id in
+            export_type ~path id td.Typedtree.typ_type;
+            export_opt_args_from_type td
           )
           type_decls
 

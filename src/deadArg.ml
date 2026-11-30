@@ -12,6 +12,55 @@ open Typedtree
 
 open DeadCommon
 
+let collect_export fun_loc t =
+  let fun_loc = fun_loc.Location.loc_start in
+  let rec collect_export t =
+    let export_arg = function
+      | Asttypes.Optional oa_name ->
+          let state = State.get_current () in
+          let builddir = State.File_infos.get_builddir state.file_infos in
+          State.Opt_args.add_exported_declaration
+            ~builddir ~fun_loc ~oa_name state.opt_args
+          |> ignore
+          | _ -> ()
+    in
+    match t.ctyp_desc with
+    | Ttyp_arrow (arg_label, _arg_typ, res_typ) ->
+        export_arg arg_label;
+        collect_export res_typ
+    | Ttyp_alias (t, _)
+    #if OCAML_VERSION >= (5, 2, 0)
+    | Ttyp_open (_, _, t)
+    #endif
+    | Ttyp_poly (_, t) ->
+        collect_export t
+    | _ -> ()
+  in
+  collect_export t
+
+let collect_export_from_type_decl td =
+  let open Typedtree in
+  let collect_from_field lab_decl =
+    collect_export lab_decl.ld_loc lab_decl.ld_type
+  in
+  let collect_from_ctor ctor_decl =
+    match ctor_decl.cd_args with
+    | Cstr_tuple types -> List.iter (collect_export ctor_decl.cd_loc) types
+    | Cstr_record fields -> List.iter collect_from_field fields
+  in
+  match td.typ_kind with
+  | Ttype_variant ctors -> List.iter collect_from_ctor ctors
+  | Ttype_record fields -> List.iter collect_from_field fields
+  | _ -> ()
+
+let collect_from_pat pat =
+  let collect_from_pat_extra = function
+    | Tpat_constraint t -> collect_export pat.pat_loc t
+    | _ -> ()
+  in
+  List.iter (fun (pe, _, _) -> collect_from_pat_extra pe) pat.pat_extra
+
+
 let increment_count label count_tbl =
   let count = Hashtbl.find_opt count_tbl label |> Option.value ~default:0 in
   let count = count + 1 in
@@ -185,15 +234,16 @@ and arg_type arg_label pat_type =
 and bind_function loc params body =
   let state = State.get_current () in
   let process_params params =
-    let check_param_style arg_loc arg_label = function
-      | Tparam_pat {pat_type; _}
-      | Tparam_optional_default ({pat_type; _}, _) ->
-          let arg_type = arg_type arg_label pat_type in
+    let process_opt_arg_in_arg arg_loc arg_label = function
+      | Tparam_pat pat
+      | Tparam_optional_default (pat, _) ->
+          collect_from_pat pat;
+          let arg_type = arg_type arg_label pat.pat_type in
           DeadType.check_style arg_type arg_loc.Location.loc_start
     in
     List.iter
       (fun {fp_kind; fp_arg_label; fp_loc; _} ->
-        check_param_style fp_loc fp_arg_label fp_kind;
+        process_opt_arg_in_arg fp_loc fp_arg_label fp_kind;
         register_optional_param state loc fp_arg_label
       )
       params
@@ -210,8 +260,9 @@ and bind_function loc params body =
 and bind_function loc expr_loc arg_label cases =
   let state = State.get_current () in
     match cases with
-    | {c_lhs = {pat_type; _}; c_rhs; _}::[] ->
-        let arg_type = arg_type arg_label pat_type in
+    | {c_lhs; c_rhs; _}::[] ->
+        collect_from_pat c_lhs;
+        let arg_type = arg_type arg_label c_lhs.pat_type in
         DeadType.check_style arg_type expr_loc;
         register_optional_param state loc arg_label;
         bind loc c_rhs
