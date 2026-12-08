@@ -1449,13 +1449,10 @@ Nothing else to report in this section
 ./examples/using_make/dir/anonFn2.mli:2: ?b   (2/3 calls)
 ./examples/using_make/dir/match_opt.ml:1: ?b   (2/3 calls)
 ./examples/using_make/dir/matchopt.ml:1: ?x   (3/4 calls)
-./examples/using_make/dir/ref_fn.ml:1: ?a   (1/2 calls): Should not be detected
-./examples/using_make/dir/ref_fn.ml:1: ?a   (2/3 calls): Not detected
-./examples/using_make/dir/ref_fn.ml:1: ?b   (1/2 calls): Should not be detected
-./examples/using_make/dir/ref_fn.ml:1: ?b   (2/3 calls): Not detected
+./examples/using_make/dir/ref_fn.ml:1: ?a   (2/3 calls)
+./examples/using_make/dir/ref_fn.ml:1: ?b   (2/3 calls)
 ./examples/using_make/matchopt.ml:1: ?x   (3/4 calls)
 
-./examples/using_make/opt/sig_struct.ml:2: ?x   (2/3 calls): Not detected
 ./examples/using_make/opt_in_opt.ml:1: ?b   (1/2 calls)
 --------
 
@@ -1667,8 +1664,6 @@ Nothing else to report in this section
 ./examples/using_make/dir/anonFn2.mli:1: ?b   (2/3 calls)
 ./examples/using_make/dir/matchopt.ml:1: ?y   (3/4 calls)
 ./examples/using_make/dir/matchopt.ml:1: ?z   (3/4 calls)
-./examples/using_make/dir/ref_fn.ml:1: ?a   (1/2 calls): Should not be detected
-./examples/using_make/dir/ref_fn.ml:1: ?b   (1/2 calls): Should not be detected
 ./examples/using_make/let_in.ml:1: ?b   (2/3 calls)
 ./examples/using_make/matchopt.ml:1: ?y   (3/4 calls)
 ./examples/using_make/matchopt.ml:1: ?z   (3/4 calls)
@@ -1797,7 +1792,7 @@ Nothing else to report in this section
 --------------------------------------------------------------------------------
 
 
-Total: 1495
-Success: 1480
-Failed: 15
-Ratio: 98.9966555184%
+Total: 1490
+Success: 1482
+Failed: 8
+Ratio: 99.4630872483%

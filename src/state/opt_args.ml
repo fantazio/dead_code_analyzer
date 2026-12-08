@@ -72,7 +72,7 @@ let usekindhash_find_or_default tbl key ~default =
       UseKindHash.add tbl key res;
       res
 
-let add_exported_declaration ~builddir ~fun_loc ~oa_name opt_args =
+let get_or_create_oa_tbl ~builddir ~fun_loc opt_args =
   let open Utils in
   let builddir_tbl =
     let default () = StringHash.create 2 in
@@ -82,11 +82,20 @@ let add_exported_declaration ~builddir ~fun_loc ~oa_name opt_args =
     let default () = StringHash.create 4 in
     stringhash_find_or_default ~default builddir_tbl builddir
   in
+  oa_tbl, opt_args
+
+let add_exported_declaration ~builddir ~fun_loc ~oa_name opt_args =
+  let open Utils in
+  let oa_tbl, opt_args = get_or_create_oa_tbl ~builddir ~fun_loc opt_args in
   let count =
     let default () = 0 in
     stringhash_find_or_default ~default oa_tbl oa_name
   in
   StringHash.replace oa_tbl oa_name (count + 1);
+  opt_args
+
+let add_function_declaration ~builddir ~fun_loc opt_args =
+  let _oa_tbl, opt_args = get_or_create_oa_tbl ~builddir ~fun_loc opt_args in
   opt_args
 
 let remove_exported_declaration ?builddir ~fun_loc ~oa_name ?(all = true) opt_args =
@@ -261,30 +270,30 @@ let resolve_aliases opt_args =
         find_orig ~fun_loc:orig_loc ~builddir ~oa_name ~oa_occur
   in
   let move_uses ~fun_loc ~oa_name ~oa_occur kind_tbl =
-      LocHash.find_opt opt_args.declarations fun_loc
-      |> Option.iter (StringHash.iter (fun builddir _oa_tbl ->
-          let orig_loc, orig_occur =
-            find_orig ~fun_loc ~builddir ~oa_name ~oa_occur
-          in
-          if orig_loc = fun_loc && orig_occur = oa_occur then
-            (* no propagation to do *)
-            ()
-          else
-            let copy_uses ~use_kind opt_args =
-              let uses =
-                match UseKindHash.find_opt kind_tbl use_kind with
-                | None -> LocSet.empty
-                | Some uses -> uses
-              in
-              let add_use use_loc opt_args =
-                let oa_id = (oa_name, orig_occur) in
-                add_use ~fun_loc:orig_loc ~oa_id ~use_loc ~use_kind opt_args
-              in
-              LocSet.fold add_use uses opt_args
+    LocHash.find_opt opt_args.declarations fun_loc
+    |> Option.iter (StringHash.iter (fun builddir _oa_tbl ->
+        let orig_loc, orig_occur =
+          find_orig ~fun_loc ~builddir ~oa_name ~oa_occur
+        in
+        if orig_loc = fun_loc && orig_occur = oa_occur then
+          (* no propagation to do *)
+          ()
+        else
+          let copy_uses ~use_kind opt_args =
+            let uses =
+              match UseKindHash.find_opt kind_tbl use_kind with
+              | None -> LocSet.empty
+              | Some uses -> uses
             in
-            copy_uses ~use_kind:`With_val opt_args
-            |> copy_uses ~use_kind:`Discard
-            |> ignore
+            let add_use use_loc opt_args =
+              let oa_id = (oa_name, orig_occur) in
+              add_use ~fun_loc:orig_loc ~oa_id ~use_loc ~use_kind opt_args
+            in
+            LocSet.fold add_use uses opt_args
+          in
+          copy_uses ~use_kind:`With_val opt_args
+          |> copy_uses ~use_kind:`Discard
+          |> ignore
       ))
   in
   LocHash.iter

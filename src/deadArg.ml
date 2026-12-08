@@ -208,7 +208,10 @@ let rec bind loc expr =
             Some loc.loc_start
         | _ -> None
       in
-      State.Opt_args.add_alias ~alias_loc:loc ~orig_loc:loc2 state.opt_args
+      let builddir = State.File_infos.get_builddir state.file_infos in
+      state.opt_args
+      |> State.Opt_args.add_function_declaration ~builddir ~fun_loc:loc
+      |> State.Opt_args.add_alias ~alias_loc:loc ~orig_loc:loc2
       |> ignore
   | _ -> ()
 

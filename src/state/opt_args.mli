@@ -41,6 +41,18 @@ val add_exported_declaration :
           declarations are expected.
 *)
 
+val add_function_declaration :
+  builddir:string ->
+  fun_loc:Lexing.position ->
+  t
+  -> t
+(** [add_function_declaration ~builddir ~fun_loc opt_args]
+    returns a [t] containing the same info as [opt_args], plus an extra
+    declaration at [fun_loc] in [builddir]. This is used in the alias
+    resolution when a function does not explicilty declares optional
+    arguments but aliases another that does.
+*)
+
 val remove_exported_declaration :
   ?builddir:string ->
   fun_loc:Lexing.position ->
