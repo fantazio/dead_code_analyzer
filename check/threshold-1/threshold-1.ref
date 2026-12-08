@@ -1039,13 +1039,12 @@ Nothing else to report in this section
 ./examples/using_dune/unwrapped_lib/opt_args/opt_args_in_higher_order_fun.ml:12: ?duplicate
 ./examples/using_dune/unwrapped_lib/opt_args/opt_args_in_higher_order_fun.ml:15: ?duplicate
 ./examples/using_dune/unwrapped_lib/opt_args/opt_args_in_higher_order_fun.ml:17: ?duplicate
-./examples/using_dune/unwrapped_lib/opt_args/opt_args_in_higher_order_fun.ml:22: ?type_used: Not detected
 ./examples/using_dune/unwrapped_lib/opt_args/opt_args_in_higher_order_fun.ml:27: ?type_used
 ./examples/using_dune/unwrapped_lib/opt_args/opt_args_in_higher_order_fun.ml:30: ?type_used
 ./examples/using_dune/unwrapped_lib/opt_args/opt_args_in_higher_order_fun.mli:3: ?always
-./examples/using_dune/unwrapped_lib/opt_args/opt_args_in_higher_order_fun.mli:7: ?duplicate: Should not be detected
+./examples/using_dune/unwrapped_lib/opt_args/opt_args_in_higher_order_fun.mli:7: ?duplicate
 ./examples/using_dune/unwrapped_lib/opt_args/opt_args_in_higher_order_fun.mli:8: ?duplicate
-./examples/using_dune/unwrapped_lib/opt_args/opt_args_in_higher_order_fun.mli:8: ?duplicate: Should not be detected
+./examples/using_dune/unwrapped_lib/opt_args/opt_args_in_higher_order_fun.mli:8: ?duplicate
 ./examples/using_dune/unwrapped_lib/opt_args/opt_args_in_higher_order_fun.mli:17: ?type_used
 
 ./examples/using_dune/wrapped_lib/opt_args/mixed_args.ml:1: ?always
@@ -1081,13 +1080,12 @@ Nothing else to report in this section
 ./examples/using_dune/wrapped_lib/opt_args/opt_args_in_higher_order_fun.ml:12: ?duplicate
 ./examples/using_dune/wrapped_lib/opt_args/opt_args_in_higher_order_fun.ml:15: ?duplicate
 ./examples/using_dune/wrapped_lib/opt_args/opt_args_in_higher_order_fun.ml:17: ?duplicate
-./examples/using_dune/wrapped_lib/opt_args/opt_args_in_higher_order_fun.ml:22: ?type_used: Not detected
 ./examples/using_dune/wrapped_lib/opt_args/opt_args_in_higher_order_fun.ml:27: ?type_used
 ./examples/using_dune/wrapped_lib/opt_args/opt_args_in_higher_order_fun.ml:30: ?type_used
 ./examples/using_dune/wrapped_lib/opt_args/opt_args_in_higher_order_fun.mli:3: ?always
-./examples/using_dune/wrapped_lib/opt_args/opt_args_in_higher_order_fun.mli:7: ?duplicate: Should not be detected
+./examples/using_dune/wrapped_lib/opt_args/opt_args_in_higher_order_fun.mli:7: ?duplicate
 ./examples/using_dune/wrapped_lib/opt_args/opt_args_in_higher_order_fun.mli:8: ?duplicate
-./examples/using_dune/wrapped_lib/opt_args/opt_args_in_higher_order_fun.mli:8: ?duplicate: Should not be detected
+./examples/using_dune/wrapped_lib/opt_args/opt_args_in_higher_order_fun.mli:8: ?duplicate
 ./examples/using_dune/wrapped_lib/opt_args/opt_args_in_higher_order_fun.mli:17: ?type_used
 
 ./examples/using_make/baz.ml:1: ?d
@@ -1202,14 +1200,13 @@ Nothing else to report in this section
 ./examples/using_dune/unwrapped_lib/opt_args/opt_args.mli:36: ?never
 ./examples/using_dune/unwrapped_lib/opt_args/opt_args_in_higher_order_fun.ml:1: ?never
 ./examples/using_dune/unwrapped_lib/opt_args/opt_args_in_higher_order_fun.ml:10: ?duplicate
-./examples/using_dune/unwrapped_lib/opt_args/opt_args_in_higher_order_fun.ml:20: ?type_used: Not detected
 ./examples/using_dune/unwrapped_lib/opt_args/opt_args_in_higher_order_fun.ml:25: ?type_used
 ./examples/using_dune/unwrapped_lib/opt_args/opt_args_in_higher_order_fun.mli:1: ?never
 ./examples/using_dune/unwrapped_lib/opt_args/opt_args_in_higher_order_fun.mli:7: ?duplicate
 
 ./examples/using_dune/unwrapped_lib/style/style.ml:3: ?opt
 ./examples/using_dune/unwrapped_lib/style/style.ml:28: ?opt
-./examples/using_dune/unwrapped_lib/style/style.ml:33: ?opt: Not detected
+./examples/using_dune/unwrapped_lib/style/style.ml:31: ?opt: Not detected
 ./examples/using_dune/unwrapped_lib/style/style.ml:36: ?opt: Not detected
 ./examples/using_dune/wrapped_lib/opt_args/mixed_args.ml:1: ?never
 ./examples/using_dune/wrapped_lib/opt_args/mixed_args.ml:8: ?never
@@ -1244,14 +1241,13 @@ Nothing else to report in this section
 ./examples/using_dune/wrapped_lib/opt_args/opt_args.mli:36: ?never
 ./examples/using_dune/wrapped_lib/opt_args/opt_args_in_higher_order_fun.ml:1: ?never
 ./examples/using_dune/wrapped_lib/opt_args/opt_args_in_higher_order_fun.ml:10: ?duplicate
-./examples/using_dune/wrapped_lib/opt_args/opt_args_in_higher_order_fun.ml:20: ?type_used: Not detected
 ./examples/using_dune/wrapped_lib/opt_args/opt_args_in_higher_order_fun.ml:25: ?type_used
 ./examples/using_dune/wrapped_lib/opt_args/opt_args_in_higher_order_fun.mli:1: ?never
 ./examples/using_dune/wrapped_lib/opt_args/opt_args_in_higher_order_fun.mli:7: ?duplicate
 
 ./examples/using_dune/wrapped_lib/style/style.ml:3: ?opt
 ./examples/using_dune/wrapped_lib/style/style.ml:28: ?opt
-./examples/using_dune/wrapped_lib/style/style.ml:33: ?opt: Not detected
+./examples/using_dune/wrapped_lib/style/style.ml:31: ?opt: Not detected
 ./examples/using_dune/wrapped_lib/style/style.ml:36: ?opt: Not detected
 ./examples/using_make/dir/alias_opt.ml:2: ?b
 ./examples/using_make/dir/alias_opt.ml:11: ?a
@@ -1391,7 +1387,7 @@ Nothing else to report in this section
 --------------------------------------------------------------------------------
 
 
-Total: 1175
-Success: 1156
-Failed: 19
-Ratio: 98.3829787234%
+Total: 1171
+Success: 1160
+Failed: 11
+Ratio: 99.0606319385%
