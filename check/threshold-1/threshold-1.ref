@@ -1105,13 +1105,10 @@ Nothing else to report in this section
 ./examples/using_make/dir/anonFn.mli:2: ?a
 ./examples/using_make/dir/fn_arg.ml:1: ?a
 ./examples/using_make/dir/fn_arg.ml:1: ?b
-./examples/using_make/dir/fn_arg.ml:3: ?b: Not detected
 ./examples/using_make/dir/fn_arg.ml:7: ?a
 ./examples/using_make/dir/fn_arg.ml:7: ?b
 ./examples/using_make/dir/fn_arg.ml:9: ?c
-./examples/using_make/dir/fn_arg.ml:9: ?b: Not detected
 ./examples/using_make/dir/fn_arg.ml:11: ?b
-./examples/using_make/dir/fn_arg.ml:11: ?b: Not detected
 ./examples/using_make/dir/hidden_opt_use.ml:1: ?a
 ./examples/using_make/dir/hidden_opt_use.ml:1: ?b
 ./examples/using_make/dir/hidden_opt_use.ml:3: ?a
@@ -1124,12 +1121,16 @@ Nothing else to report in this section
 ./examples/using_make/dir/ref_opt.ml:1: ?b
 
 ./examples/using_make/foo.ml:1: ?b
+./examples/using_make/if_end.ml:1: ?a: Not detected
+./examples/using_make/if_end.ml:1: ?b: Not detected
+./examples/using_make/if_end.ml:3: ?a: Not detected
+./examples/using_make/if_end.ml:3: ?b: Not detected
 ./examples/using_make/if_end.ml:3: ?d
-./examples/using_make/if_end.ml:5: ?a: Not detected
-./examples/using_make/if_end.ml:5: ?b: Not detected
 ./examples/using_make/letIn.mli:1: ?a
 ./examples/using_make/let_in.ml:1: ?a
-./examples/using_make/opt/sig_struct.ml:6: ?x: Should not be detected
+
+./examples/using_make/opt/sig_struct.ml:6: ?x
+
 ./examples/using_make/opt_in_opt.ml:1: ?a
 ./examples/using_make/opt_in_opt.ml:5: ?a
 ./examples/using_make/partial_opt.ml:1: ?a
@@ -1262,7 +1263,9 @@ Nothing else to report in this section
 ./examples/using_make/foo.ml:1: ?a
 ./examples/using_make/letIn.mli:1: ?b
 ./examples/using_make/let_in.ml:1: ?c
-./examples/using_make/opt/sig_struct.ml:2: ?x: Should not be detected
+
+./examples/using_make/opt/sig_struct.ml:2: ?x
+
 ./examples/using_make/opt_in_opt.ml:2: ?a
 ./examples/using_make/opt_in_opt.ml:2: ?b
 ./examples/using_make/record.ml:12: ?b
@@ -1387,7 +1390,7 @@ Nothing else to report in this section
 --------------------------------------------------------------------------------
 
 
-Total: 1171
-Success: 1160
-Failed: 11
-Ratio: 99.0606319385%
+Total: 1170
+Success: 1162
+Failed: 8
+Ratio: 99.3162393162%
