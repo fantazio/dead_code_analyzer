@@ -1348,8 +1348,8 @@ Nothing else to report in this section
 ./examples/using_make/foo.ml:1: ?b
 ./examples/using_make/if_end.ml:1: ?a
 ./examples/using_make/if_end.ml:1: ?b
-./examples/using_make/if_end.ml:3: ?a: Not detected
-./examples/using_make/if_end.ml:3: ?b: Not detected
+./examples/using_make/if_end.ml:3: ?a
+./examples/using_make/if_end.ml:3: ?b
 ./examples/using_make/if_end.ml:3: ?d
 ./examples/using_make/letIn.mli:1: ?a
 ./examples/using_make/let_in.ml:1: ?a
@@ -1795,6 +1795,6 @@ Nothing else to report in this section
 
 
 Total: 1490
-Success: 1486
-Failed: 4
-Ratio: 99.7315436242%
+Success: 1488
+Failed: 2
+Ratio: 99.8657718121%
