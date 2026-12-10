@@ -228,21 +228,24 @@ let expr super self e =
             "let () = ... in ... (=> use sequence)"
       end
 
-  | Texp_match _ as exp_desc when sections.style.seq ->
-      let (_, comp_l, val_l, _) = Utils.Compat.get_match_data_exn exp_desc in
-      begin match comp_l, val_l with
-      | {c_lhs={pat_desc=Tpat_value v_pat; _} as c_lhs; _}::[], []
-        when DeadType.is_unit c_lhs.pat_type ->
-          (* split pattern matching for type checking *)
-          begin match (v_pat :> value general_pattern) with
-          | {pat_desc=Tpat_construct _; _} ->
-              register_style
-                c_lhs.pat_loc.Location.loc_start
-                "let () = ... in ... (=> use sequence)"
-          | _ -> ()
-          end
-      | _ -> ()
-      end
+  | Texp_match _ as exp_desc ->
+      let (scrutinee, comp_l, val_l, _) = Utils.Compat.get_match_data_exn exp_desc in
+      let check_style comp_l val_l =
+        match comp_l, val_l with
+        | {c_lhs={pat_desc=Tpat_value v_pat; _} as c_lhs; _}::[], []
+          when DeadType.is_unit c_lhs.pat_type ->
+            (* split pattern matching for type checking *)
+            begin match (v_pat :> value general_pattern) with
+            | {pat_desc=Tpat_construct _; _} ->
+                register_style
+                  c_lhs.pat_loc.Location.loc_start
+                  "let () = ... in ... (=> use sequence)"
+            | _ -> ()
+            end
+        | _ -> ()
+      in
+      if sections.style.seq then check_style comp_l val_l;
+      List.iter (DeadArg.bind_scrutinee scrutinee) comp_l
 
   | Texp_let (Asttypes.Nonrecursive,
               [{vb_pat; _}],

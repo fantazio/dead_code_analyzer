@@ -312,6 +312,9 @@ module Compat = struct
         let err = Unexpected_pattern (msg, pat_desc) in
         Result.Error err
 
+  let get_var_data_exn pat_desc =
+    get_var_data pat_desc |> Result.get_ok
+
   type 'a exp_getter =
     expression_desc -> ('a, expression_desc invalid_arg) result
 

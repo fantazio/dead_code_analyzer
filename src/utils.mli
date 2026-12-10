@@ -161,6 +161,9 @@ val options_of_args :
         in this pattern.
     *)
 
+  val get_var_data_exn : 'k . 'k pattern_desc -> var_data
+    (** same as [get_var_data] but raises instead of returning an Error *)
+
   type 'a exp_getter =
     expression_desc -> ('a, expression_desc invalid_arg) result
 

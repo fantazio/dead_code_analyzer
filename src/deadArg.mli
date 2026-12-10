@@ -26,3 +26,6 @@ val register_uses :
 
 val bind : Lexing.position -> Typedtree.expression -> unit
 (** Bind the opt parameters of expr to the given position *)
+
+val bind_scrutinee : 'k. Typedtree.expression -> 'k Typedtree.case -> unit
+(** Bind the opt parameters of expr to the given position *)

@@ -53,9 +53,20 @@ let collect_export_from_type_decl td =
   | Ttype_record fields -> List.iter collect_from_field fields
   | _ -> ()
 
-let collect_from_pat pat =
+let collect_from_pat : type k. k general_pattern -> unit = fun pat ->
   let collect_from_pat_extra = function
-    | Tpat_constraint t -> collect_export pat.pat_loc t
+    | Tpat_constraint t ->
+        let t =
+          match t.ctyp_desc with
+          | Ttyp_constr (_, _, [t']) ->
+              (* Handle constraints on opt args.
+                 TODO: more precise handling. This case will accept any
+                       unary type (e.g. 'a list)
+              *)
+              t'
+          | _ -> t
+        in
+        collect_export pat.pat_loc t
     | _ -> ()
   in
   List.iter (fun (pe, _, _) -> collect_from_pat_extra pe) pat.pat_extra
@@ -295,6 +306,37 @@ and bind_function loc expr_loc arg_label cases =
 #error "unsupported version"
 #endif
 
+let bind_scrutinee scrutinee case =
+  let rec loc_of_pat : type k. k general_pattern -> Location.t option =
+    fun pat ->
+      match pat.pat_desc with
+      | Tpat_var _ as pat_desc ->
+          let (_, loc, _) = Utils.Compat.get_var_data_exn pat_desc in
+          Some loc.loc
+      | Tpat_value pat -> loc_of_pat (pat :> value general_pattern)
+      | Tpat_construct (_, _, [pat], _) -> loc_of_pat pat
+      | _ -> None (* TODO: Not supported yet *)
+  in
+  match scrutinee.exp_desc with
+  | Texp_apply ({exp_desc = Texp_ident (_, _, {val_loc = scr_loc; _}); _}, _)
+  | Texp_apply ({exp_desc = Texp_field (_, _, {lbl_loc = scr_loc; _}); _}, _)
+  | Texp_ident (_, _, {val_loc = scr_loc; _}) ->
+      loc_of_pat case.c_lhs
+      |> Option.iter (fun pat_loc ->
+          if pat_loc.Location.loc_ghost || scr_loc.Location.loc_ghost then ()
+          else
+            let state = State.get_current () in
+            let builddir = State.File_infos.get_builddir state.file_infos in
+            let alias_loc = pat_loc.Location.loc_start in
+            let orig_loc = scr_loc.Location.loc_start in
+            let open State.Opt_args in
+            state.opt_args
+            |> add_function_declaration ~builddir ~fun_loc:alias_loc
+            |> add_alias ~alias_loc ~orig_loc
+            |> ignore
+          )
+  | _ -> ()
+
                 (********   WRAPPING  ********)
 
 let wrap f x y =
@@ -304,3 +346,5 @@ let wrap f x y =
   else ()
 
 let register_uses val_loc args = wrap register_uses val_loc args
+
+let bind_scrutinee scrutinee case = wrap bind_scrutinee scrutinee case
