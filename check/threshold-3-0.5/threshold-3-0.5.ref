@@ -1346,8 +1346,8 @@ Nothing else to report in this section
 ./examples/using_make/dir/ref_opt.ml:1: ?b
 
 ./examples/using_make/foo.ml:1: ?b
-./examples/using_make/if_end.ml:1: ?a: Not detected
-./examples/using_make/if_end.ml:1: ?b: Not detected
+./examples/using_make/if_end.ml:1: ?a
+./examples/using_make/if_end.ml:1: ?b
 ./examples/using_make/if_end.ml:3: ?a: Not detected
 ./examples/using_make/if_end.ml:3: ?b: Not detected
 ./examples/using_make/if_end.ml:3: ?d
@@ -1528,7 +1528,8 @@ Nothing else to report in this section
 ./examples/using_dune/unwrapped_lib/style/style.ml:3: ?opt
 ./examples/using_dune/unwrapped_lib/style/style.ml:28: ?opt
 ./examples/using_dune/unwrapped_lib/style/style.ml:31: ?opt: Not detected
-./examples/using_dune/unwrapped_lib/style/style.ml:36: ?opt: Not detected
+./examples/using_dune/unwrapped_lib/style/style.ml:36: ?opt
+
 ./examples/using_dune/wrapped_lib/opt_args/mixed_args.ml:1: ?never
 ./examples/using_dune/wrapped_lib/opt_args/mixed_args.ml:8: ?never
 ./examples/using_dune/wrapped_lib/opt_args/mixed_args.ml:15: ?never
@@ -1569,7 +1570,8 @@ Nothing else to report in this section
 ./examples/using_dune/wrapped_lib/style/style.ml:3: ?opt
 ./examples/using_dune/wrapped_lib/style/style.ml:28: ?opt
 ./examples/using_dune/wrapped_lib/style/style.ml:31: ?opt: Not detected
-./examples/using_dune/wrapped_lib/style/style.ml:36: ?opt: Not detected
+./examples/using_dune/wrapped_lib/style/style.ml:36: ?opt
+
 ./examples/using_make/dir/alias_opt.ml:2: ?b
 ./examples/using_make/dir/alias_opt.ml:11: ?a
 ./examples/using_make/dir/alias_opt.ml:11: ?b
@@ -1793,6 +1795,6 @@ Nothing else to report in this section
 
 
 Total: 1490
-Success: 1482
-Failed: 8
-Ratio: 99.4630872483%
+Success: 1486
+Failed: 4
+Ratio: 99.7315436242%

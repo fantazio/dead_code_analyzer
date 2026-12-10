@@ -166,14 +166,20 @@ and register_higher_order_uses e =
   | _ -> ()
 
 let rec bind loc expr =
-  let state = State.get_current () in
-  match expr.exp_desc with
-  #if OCAML_VERSION >= (5, 2, 0)
-  | Texp_function (params, body) -> bind_function loc params body
-  #else
-  | Texp_function {arg_label; cases; _} ->
-      let expr_loc = expr.exp_loc.Location.loc_start in
-      bind_function loc expr_loc arg_label cases
+  let bound_function =
+    (* function binding is separate from the rest of the match because it
+       also looks for stylistic issues
+    *)
+    match expr.exp_desc with
+    #if OCAML_VERSION >= (5, 2, 0)
+    | Texp_function (params, body) ->
+        bind_function loc params body;
+        true
+    #else
+    | Texp_function {arg_label; cases; _} ->
+        let expr_loc = expr.exp_loc.Location.loc_start in
+        bind_function loc expr_loc arg_label cases;
+        true
   | Texp_let (_, [_], in_expr) ->
       (* optional arguments with default value
          `fun ?(opt = default) x -> ...`
@@ -194,26 +200,41 @@ let rec bind loc expr =
           (fun Parsetree.{attr_name={txt; _}; _} -> String.equal txt "#default")
           expr.exp_attributes
       in
-      if is_default expr then bind loc in_expr
-  #endif
-  | exp_desc
-    when Config.must_report_opt_args state.config
-         && DeadType.nb_args ~keep:`Opt expr.exp_type > 0 ->
-      let ( let$ ) x f = Option.iter f x in
-      let$ loc2 =
-        match exp_desc with
-        | Texp_apply ({exp_desc = Texp_ident (_, _, {val_loc = loc; _}); _}, _)
-        | Texp_apply ({exp_desc = Texp_field (_, _, {lbl_loc = loc; _}); _}, _)
-        | Texp_ident (_, _, {val_loc = loc; _}) ->
-            Some loc.loc_start
-        | _ -> None
-      in
-      let builddir = State.File_infos.get_builddir state.file_infos in
-      state.opt_args
-      |> State.Opt_args.add_function_declaration ~builddir ~fun_loc:loc
-      |> State.Opt_args.add_alias ~alias_loc:loc ~orig_loc:loc2
-      |> ignore
-  | _ -> ()
+      let is_default = is_default expr in
+      if is_default then bind loc in_expr;
+      is_default
+    #endif
+    | _ -> false
+  in
+  let state = State.get_current () in
+  if bound_function
+    || not (Config.must_report_opt_args state.config)
+    || DeadType.nb_args ~keep:`Opt expr.exp_type = 0
+  then ()
+  else
+    match expr.exp_desc with
+    | Texp_apply ({exp_desc = Texp_ident (_, _, {val_loc = loc2; _}); _}, _)
+    | Texp_apply ({exp_desc = Texp_field (_, _, {lbl_loc = loc2; _}); _}, _)
+    | Texp_ident (_, _, {val_loc = loc2; _}) ->
+        let orig_loc = loc2.loc_start in
+        let builddir = State.File_infos.get_builddir state.file_infos in
+        state.opt_args
+        |> State.Opt_args.add_function_declaration ~builddir ~fun_loc:loc
+        |> State.Opt_args.add_alias ~alias_loc:loc ~orig_loc
+        |> ignore
+    | Texp_sequence (_, expr)
+    | Texp_let (_, _, expr) ->
+        bind loc expr
+    | Texp_ifthenelse (_, then_, else_) ->
+        Option.iter (bind loc) else_;
+        bind loc then_
+    | Texp_match _ as exp_desc ->
+        let (_, cases, _, _) = Utils.Compat.get_match_data_exn exp_desc in
+        List.iter (fun case -> bind loc case.c_rhs) cases
+    | Texp_try _ as exp_desc ->
+        let (_, cases, _) = Utils.Compat.get_try_data_exn exp_desc in
+        List.iter (fun case -> bind loc case.c_rhs) cases
+    | _ -> ()
 
 and register_optional_param state loc = function
   | Asttypes.Optional oa_name
